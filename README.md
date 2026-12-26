@@ -25,7 +25,22 @@ The platform connects customers with fresh farm produce while providing manageme
 - CSS3
 - JavaScript
 - Bootstrap
+## 📸 Application Screenshots
 
+### 1. Homepage
+![AGRI MART Homepage](static/images/screenshots/homepage.png)
+
+### 2. Products Page
+![Products Page](static/images/screenshots/products.png)
+
+### 3. Shopping Cart
+![Shopping Cart](static/images/screenshots/shopping-cart.png)
+
+### 4. Checkout
+![Checkout](static/images/screenshots/checkout.png)
+
+### 5. Management Dashboard
+![Management Dashboard](static/images/screenshots/admin-dashboard.png)
 ## 📁 Project Structure
 
 ```text
