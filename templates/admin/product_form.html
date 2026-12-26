@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.product-form-page {
+    --pf-bg: #1B2330;
+    --pf-panel: #222C3A;
+    --pf-panel-light: #293546;
+    --pf-gold: #D6B879;
+    --pf-text: #E8EAF0;
+    --pf-muted: #9AA6B5;
+    --pf-border: #3A4656;
+
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 20px;
+    color: var(--pf-text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.product-form-page * {
+    box-sizing: border-box;
+}
+
+.product-form-page .form-head {
+    margin-bottom: 23px;
+}
+
+.product-form-page .form-head h1 {
+    color: #F0E7D3;
+    font-size: 25px;
+    margin-bottom: 7px;
+    font-family: 'Playfair Display', serif;
+}
+
+.product-form-page .form-head p {
+    color: var(--pf-muted);
+    font-size: 12px;
+}
+
+.product-form-page .form-panel {
+    background: var(--pf-panel);
+    border: 1px solid var(--pf-border);
+    border-radius: 13px;
+    padding: 28px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.13);
+}
+
+.product-form-page .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.product-form-page .field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.product-form-page .field.full {
+    grid-column: 1 / -1;
+}
+
+.product-form-page .field > label {
+    font-weight: 600;
+    font-size: 12px;
+    color: #C8D0DA;
+}
+
+.product-form-page .field input:not([type="checkbox"]),
+.product-form-page .field select,
+.product-form-page .field textarea {
+    width: 100%;
+    padding: 13px 14px;
+    background: #192230;
+    border: 1px solid var(--pf-border);
+    border-radius: 8px;
+    color: var(--pf-text);
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: .2s;
+}
+
+.product-form-page .field input:focus,
+.product-form-page .field select:focus,
+.product-form-page .field textarea:focus {
+    border-color: var(--pf-gold);
+    box-shadow: 0 0 0 3px rgba(214,184,121,.10);
+}
+
+.product-form-page .field select option {
+    background: #192230;
+    color: var(--pf-text);
+}
+
+.product-form-page .field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.product-form-page .field input::placeholder,
+.product-form-page .field textarea::placeholder {
+    color: #748194;
+}
+
+.product-form-page .check {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: 8px;
+    color: #C2CCD7;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.product-form-page .check input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--pf-gold);
+    cursor: pointer;
+}
+
+.product-form-page .note {
+    background: #303744;
+    border: 1px solid #46505E;
+    padding: 13px 15px;
+    border-radius: 8px;
+    color: #C0CAD5;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.product-form-page .note strong {
+    color: var(--pf-gold);
+}
+
+.product-form-page .branch-note {
+    margin-top: 9px;
+}
+
+.product-form-page .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--pf-border);
+}
+
+.product-form-page .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 21px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.product-form-page .primary {
+    background: linear-gradient(135deg, #D6B879, #B89555);
+    color: #202631;
+}
+
+.product-form-page .primary:hover {
+    background: #E3C990;
+    transform: translateY(-2px);
+}
+
+.product-form-page .secondary {
+    background: #303B4A;
+    color: #C8D1DC;
+    border-color: #465263;
+}
+
+.product-form-page .secondary:hover {
+    background: #3A4656;
+    color: white;
+}
+
+@media (max-width: 650px) {
+    .product-form-page .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-form-page .field.full {
+        grid-column: auto;
+    }
+
+    .product-form-page {
+        padding: 10px;
+    }
+
+    .product-form-page .form-panel {
+        padding: 19px;
+    }
+
+    .product-form-page .actions {
+        flex-direction: column;
+    }
+
+    .product-form-page .btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="product-form-page">
+
+    <div class="form-head">
+        <h1>{{ form_title }}</h1>
+        <p>Enter the product information below.</p>
+    </div>
+
+    <div class="form-panel">
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Product Name *</label>
+                    <input
+                        type="text"
+                        name="product_name"
+                        required
+                        maxlength="180"
+                        value="{{ product.product_name if product else '' }}"
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Category</label>
+                    <select name="category_id">
+                        <option value="">Select Category</option>
+                        {% for category in categories %}
+                        <option
+                            value="{{ category.category_id }}"
+                            {% if product and product.category_id|string == category.category_id|string %}selected{% endif %}
+                        >
+                            {{ category.category_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>Product Description</label>
+                    <textarea name="product_description">{{ product.product_description if product else '' }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label>Selling Price (KSh) *</label>
+                    <input
+                        type="number"
+                        name="price"
+                        min="0"
+                        step="0.01"
+                        required
+                        value="{{ product.price if product else '' }}"
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Measurement Unit</label>
+                    <select name="unit">
+                        {% for unit in ['Kg', 'Gram', 'Piece', 'Bag', 'Crate', 'Litre', 'Bunch', 'Box', 'Packet', 'Ton'] %}
+                        <option
+                            value="{{ unit }}"
+                            {% if product and product.unit == unit %}selected{% elif not product and unit == 'Kg' %}selected{% endif %}
+                        >
+                            {{ unit }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if not product %}
+
+                <div class="field">
+                    <label>Initial Stock Quantity *</label>
+                    <input
+                        type="number"
+                        name="stock_quantity"
+                        min="0"
+                        step="0.01"
+                        required
+                        value="0"
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Assign Initial Stock to Branch *</label>
+                    <select name="branch_id" required>
+                        <option value="">Select Branch</option>
+                        {% for branch in branches %}
+                        <option value="{{ branch.branch_id }}">
+                            {{ branch.branch_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% else %}
+
+                <div class="field full">
+                    <label>Branch Stock Overview</label>
+
+                    <div class="note">
+                        <i class="fas fa-info-circle"></i>
+                        Stock is managed separately for each branch.
+                        Editing product details here does not change branch stock.
+                    </div>
+
+                    {% for branch in branches %}
+                    <div class="note branch-note">
+                        <strong>
+                            <i class="fas fa-store"></i>
+                            {{ branch.branch_name }}
+                        </strong>
+                        — {{ branch.stock_quantity }} {{ product.unit }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% endif %}
+
+                <div class="field">
+                    <label>Product Status</label>
+                    <select name="status">
+                        <option value="Active" {% if not product or product.status == 'Active' %}selected{% endif %}>Active</option>
+                        <option value="Inactive" {% if product and product.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Product Visibility</label>
+
+                    <label class="check">
+                        <input
+                            type="checkbox"
+                            name="featured"
+                            value="1"
+                            {% if product and product.featured %}checked{% elif not product %}checked{% endif %}
+                        >
+                        Feature this product in the shop
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" class="btn primary">
+                    <i class="fas fa-save"></i>
+                    Save Product
+                </button>
+
+                <a href="{{ url_for('main.admin_products') }}" class="btn secondary">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

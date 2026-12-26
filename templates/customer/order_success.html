@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Order Successful | AGRI MART{% endblock %}
+
+{% block content %}
+
+<section class="success-page">
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <span class="section-label">ORDER RECEIVED</span>
+
+        <h1>Thank You For Shopping!</h1>
+
+        <p class="success-message">
+            Your order has been successfully submitted to AGRI MART.
+            Our team will follow up with you.
+        </p>
+
+        <div class="order-reference">
+            <span>YOUR ORDER NUMBER</span>
+            <strong>{{ order_number }}</strong>
+        </div>
+
+        <div class="success-store">
+            <span>Selected Store</span>
+            <strong>{{ selected_branch.branch_name }}</strong>
+            <small>{{ selected_branch.location }}</small>
+        </div>
+
+        <a href="{{ whatsapp_url }}"
+           target="_blank"
+           rel="noopener"
+           class="whatsapp-btn">
+            📱 SEND ORDER VIA WHATSAPP
+        </a>
+
+        <p class="whatsapp-note">
+            Click above to share your order details with the seller.
+        </p>
+
+        <a href="{{ url_for('main.index') }}" class="home-btn">
+            CONTINUE SHOPPING
+        </a>
+
+    </div>
+
+</section>
+
+<style>
+.success-page {
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px;
+}
+
+.success-card {
+    max-width: 570px;
+    width: 100%;
+    background: white;
+    padding: 45px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.success-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #E1F3E7;
+    color: var(--green);
+    font-size: 40px;
+    font-weight: 800;
+}
+
+.success-card h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--deep-green);
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.success-message {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.order-reference {
+    background: #EDF6EF;
+    border: 1px dashed var(--emerald);
+    padding: 20px;
+    border-radius: 9px;
+    margin: 20px 0;
+}
+
+.order-reference span,
+.order-reference strong {
+    display: block;
+}
+
+.order-reference span {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.order-reference strong {
+    color: var(--deep-green);
+    font-size: 22px;
+    margin-top: 7px;
+}
+
+.success-store {
+    margin: 20px 0;
+}
+
+.success-store span,
+.success-store strong,
+.success-store small {
+    display: block;
+}
+
+.success-store span,
+.success-store small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.success-store strong {
+    color: var(--deep-green);
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+.whatsapp-btn {
+    display: block;
+    background: #168B50;
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 25px;
+}
+
+.whatsapp-btn:hover {
+    background: #106C3D;
+}
+
+.whatsapp-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 10px 0 20px;
+}
+
+.home-btn {
+    display: inline-block;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 800;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,602 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* ================= PRODUCTS MANAGEMENT THEME ================= */
+
+.products-page {
+    --bg: #171C25;
+    --panel: #222936;
+    --panel-light: #293342;
+    --border: #364252;
+    --gold: #D6B879;
+    --gold-soft: #E9D6A8;
+    --text: #E9EDF2;
+    --muted: #9AA7B5;
+    --teal: #64B6A5;
+    --red: #D87979;
+
+    max-width: 1600px;
+    margin: auto;
+    padding: 28px;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 100vh;
+    border-radius: 14px;
+}
+
+.products-page * {
+    box-sizing: border-box;
+}
+
+/* HEADER */
+
+.products-page .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 27px;
+}
+
+.products-page .head-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.products-page .back-btn {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #303B4B;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 21px;
+    transition: .2s;
+}
+
+.products-page .back-btn:hover {
+    background: var(--gold);
+    color: #202631;
+}
+
+.products-page .page-head h1 {
+    font-size: 27px;
+    margin: 0;
+    color: var(--gold-soft);
+    font-weight: 700;
+    letter-spacing: -.5px;
+}
+
+.products-page .page-head p {
+    color: var(--muted);
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+.products-page .head-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* BUTTONS */
+
+.products-page .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 12px;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.products-page .btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.products-page .btn-primary {
+    background: linear-gradient(135deg, #D6B879, #B99756);
+    color: #202631;
+}
+
+.products-page .btn-light {
+    background: #303B4B;
+    color: #E3E8EF;
+    border-color: #435064;
+}
+
+.products-page .btn-danger {
+    background: rgba(190, 83, 83, .15);
+    color: #EF9999;
+    border-color: rgba(216, 121, 121, .3);
+}
+
+.products-page .btn-danger:hover {
+    background: #9D4444;
+    color: white;
+}
+
+/* STATISTICS */
+
+.products-page .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 17px;
+    margin-bottom: 23px;
+}
+
+.products-page .stat {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #273140, #202733);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 21px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.12);
+}
+
+.products-page .stat::after {
+    content: "";
+    position: absolute;
+    width: 75px;
+    height: 75px;
+    right: -20px;
+    top: -25px;
+    border-radius: 50%;
+    background: rgba(214,184,121,.07);
+}
+
+.products-page .stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.products-page .stat strong {
+    display: block;
+    font-size: 29px;
+    margin-top: 9px;
+    color: var(--gold-soft);
+    font-weight: 750;
+}
+
+/* PANELS */
+
+.products-page .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 21px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.10);
+}
+
+.products-page .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 19px;
+    gap: 10px;
+}
+
+.products-page .panel-heading h3 {
+    margin: 0;
+    color: var(--gold-soft);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.products-page .panel-heading h3::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 17px;
+    background: var(--gold);
+    border-radius: 5px;
+    margin-right: 10px;
+    vertical-align: -3px;
+}
+
+/* FILTERS */
+
+.products-page .filters {
+    display: flex;
+    gap: 11px;
+    flex-wrap: wrap;
+}
+
+.products-page .filters input,
+.products-page .filters select {
+    padding: 12px 14px;
+    border: 1px solid #414D5E;
+    border-radius: 8px;
+    min-width: 190px;
+    background: #19212D;
+    color: var(--text);
+    outline: none;
+    font-size: 13px;
+}
+
+.products-page .filters input::placeholder {
+    color: #8491A1;
+}
+
+.products-page .filters select option {
+    background: #222936;
+    color: var(--text);
+}
+
+.products-page .filters input:focus,
+.products-page .filters select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(214,184,121,.10);
+}
+
+/* TABLE */
+
+.products-page .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.products-page table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+.products-page th,
+.products-page td {
+    text-align: left;
+    padding: 15px 13px;
+    border-bottom: 1px solid #354050;
+    font-size: 12px;
+}
+
+.products-page th {
+    background: #303B4B;
+    color: var(--gold-soft);
+    font-weight: 750;
+    white-space: nowrap;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .6px;
+}
+
+.products-page tbody tr {
+    background: #222936;
+    transition: background .2s;
+}
+
+.products-page tbody tr:nth-child(even) {
+    background: #273140;
+}
+
+.products-page tbody tr:hover {
+    background: #334052;
+}
+
+.products-page tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.products-page td {
+    color: #C5CED9;
+}
+
+.products-page td strong {
+    color: #F0DCA9;
+    font-weight: 650;
+}
+
+/* STATUS BADGES */
+
+.products-page .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .3px;
+}
+
+.products-page .active {
+    background: rgba(82,177,139,.16);
+    color: #79D6B0;
+    border: 1px solid rgba(82,177,139,.25);
+}
+
+.products-page .inactive {
+    background: rgba(216,121,121,.15);
+    color: #EF9999;
+    border: 1px solid rgba(216,121,121,.25);
+}
+
+/* FEATURED INDICATOR */
+
+.products-page .featured-yes {
+    color: var(--gold);
+    font-weight: 750;
+}
+
+.products-page .featured-no {
+    color: #8491A1;
+}
+
+/* STOCK */
+
+.products-page .stock-value {
+    display: inline-block;
+    background: rgba(100,182,165,.12);
+    color: #83CBBB;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+/* ACTIONS */
+
+.products-page .actions {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.products-page .actions form {
+    margin: 0;
+}
+
+.products-page .actions .btn {
+    padding: 8px 12px;
+    font-size: 11px;
+}
+
+/* EMPTY STATE */
+
+.products-page .empty {
+    text-align: center;
+    padding: 45px 20px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 768px) {
+    .products-page {
+        padding: 18px;
+    }
+
+    .products-page .page-head h1 {
+        font-size: 23px;
+    }
+
+    .products-page .panel {
+        padding: 16px;
+    }
+
+    .products-page .filters input,
+    .products-page .filters select {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .products-page .filters .btn {
+        flex: 1;
+    }
+}
+
+@media(max-width: 480px) {
+    .products-page {
+        padding: 12px;
+    }
+
+    .products-page .page-head {
+        align-items: flex-start;
+    }
+
+    .products-page .head-actions {
+        width: 100%;
+    }
+
+    .products-page .head-actions .btn {
+        flex: 1;
+    }
+
+    .products-page .stat {
+        padding: 17px;
+    }
+
+    .products-page .stat strong {
+        font-size: 25px;
+    }
+}
+</style>
+
+<div class="products-page">
+
+    <div class="page-head">
+        <div class="head-left">
+            <a href="{{ url_for('main.admin_dashboard') }}" class="back-btn" title="Back to Dashboard">←</a>
+            <div>
+                <h1>Product Management</h1>
+                <p>Manage agricultural products, pricing and branch stock.</p>
+            </div>
+        </div>
+
+        <div class="head-actions">
+            <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-light">Dashboard</a>
+            <a href="{{ url_for('main.admin_add_product') }}" class="btn btn-primary">+ Add Product</a>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <span>Total Products</span>
+            <strong>{{ product_stats.total_products or 0 }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Active Products</span>
+            <strong>{{ product_stats.active_products or 0 }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Inactive Products</span>
+            <strong>{{ product_stats.inactive_products or 0 }}</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h3>Find Products</h3>
+        </div>
+
+        <form method="GET" action="{{ url_for('main.admin_products') }}" class="filters">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search product name..."
+                value="{{ search }}"
+            >
+
+            <select name="category_id">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option
+                    value="{{ category.category_id }}"
+                    {% if selected_category|string == category.category_id|string %}selected{% endif %}
+                >
+                    {{ category.category_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="Active" {% if selected_status == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if selected_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+
+            <button class="btn btn-primary" type="submit">Apply Filters</button>
+
+            <a href="{{ url_for('main.admin_products') }}" class="btn btn-light">Reset</a>
+
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h3>Product Catalogue</h3>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Unit</th>
+                        <th>Total Branch Stock</th>
+                        <th>Featured</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            <strong>{{ product.product_name }}</strong>
+                        </td>
+
+                        <td>{{ product.category_name or 'Uncategorised' }}</td>
+
+                        <td>
+                            <strong>KSh {{ "%.2f"|format(product.price|float) }}</strong>
+                        </td>
+
+                        <td>{{ product.unit }}</td>
+
+                        <td>
+                            <span class="stock-value">
+                                {{ product.total_branch_stock }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if product.featured %}
+                                <span class="featured-yes">★ Yes</span>
+                            {% else %}
+                                <span class="featured-no">No</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="badge {{ 'active' if product.status == 'Active' else 'inactive' }}">
+                                {{ product.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+
+                                <a
+                                    class="btn btn-light"
+                                    href="{{ url_for('main.admin_edit_product', product_id=product.product_id) }}"
+                                >
+                                    Edit
+                                </a>
+
+                                {% if product.status == 'Active' %}
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('main.admin_delete_product', product_id=product.product_id) }}"
+                                    onsubmit="return confirm('Deactivate this product? It will no longer appear in the customer shop.');"
+                                >
+                                    <button class="btn btn-danger" type="submit">
+                                        Deactivate
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No products found. Add your first product to get started.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

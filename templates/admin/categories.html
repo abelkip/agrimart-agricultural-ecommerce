@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* ================= CATEGORY FORM ================= */
+
+.category-form-page {
+    --bg: #171C25;
+    --panel: #222936;
+    --border: #364252;
+    --gold: #D6B879;
+    --gold-soft: #E9D6A8;
+    --text: #E9EDF2;
+    --muted: #9AA7B5;
+
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 25px;
+    color: var(--text);
+    background: var(--bg);
+    min-height: 75vh;
+    border-radius: 14px;
+}
+
+.category-form-page * {
+    box-sizing: border-box;
+}
+
+/* HEADER */
+
+.category-form-page .page-head {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.category-form-page .back-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #303B4B;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    text-decoration: none;
+    font-size: 22px;
+    transition: .2s;
+}
+
+.category-form-page .back-btn:hover {
+    background: var(--gold);
+    color: #202631;
+}
+
+.category-form-page .page-head h1 {
+    color: var(--gold-soft);
+    margin: 0;
+    font-size: 26px;
+    font-weight: 750;
+}
+
+.category-form-page .page-head p {
+    color: var(--muted);
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+/* FORM PANEL */
+
+.category-form-page .form-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.13);
+}
+
+.category-form-page .panel-title {
+    font-size: 17px;
+    color: var(--gold-soft);
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.category-form-page .subtitle {
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 13px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* FORM FIELDS */
+
+.category-form-page .field {
+    margin-bottom: 23px;
+}
+
+.category-form-page .field label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 650;
+    font-size: 12px;
+    color: #D8DEE7;
+}
+
+.category-form-page .field input,
+.category-form-page .field textarea,
+.category-form-page .field select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #414D5E;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    background: #19212D;
+    color: var(--text);
+    transition: .2s;
+}
+
+.category-form-page .field input::placeholder,
+.category-form-page .field textarea::placeholder {
+    color: #8491A1;
+}
+
+.category-form-page .field select option {
+    background: #222936;
+    color: var(--text);
+}
+
+.category-form-page .field input:focus,
+.category-form-page .field textarea:focus,
+.category-form-page .field select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(214,184,121,.10);
+}
+
+.category-form-page .field textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* BUTTONS */
+
+.category-form-page .actions {
+    display: flex;
+    gap: 11px;
+    flex-wrap: wrap;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.category-form-page .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 21px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.category-form-page .btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.category-form-page .primary {
+    background: linear-gradient(135deg, #D6B879, #B99756);
+    color: #202631;
+}
+
+.category-form-page .secondary {
+    background: #303B4B;
+    color: #E3E8EF;
+    border-color: #435064;
+}
+
+.category-form-page .secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:600px) {
+    .category-form-page {
+        padding: 13px;
+        margin: 12px auto;
+    }
+
+    .category-form-page .form-panel {
+        padding: 20px;
+    }
+
+    .category-form-page .page-head h1 {
+        font-size: 21px;
+    }
+
+    .category-form-page .actions .btn {
+        flex: 1 1 100%;
+    }
+}
+</style>
+
+<div class="category-form-page">
+
+    <div class="page-head">
+
+        <a href="{{ url_for('main.admin_dashboard') }}"
+           class="back-btn"
+           title="Back to Dashboard">←</a>
+
+        <div>
+            <h1>{{ form_title }}</h1>
+            <p>Manage your agricultural product categories.</p>
+        </div>
+
+    </div>
+
+    <div class="form-panel">
+
+        <h3 class="panel-title">Category Information</h3>
+
+        <p class="subtitle">
+            Enter the category details below.
+        </p>
+
+        <form method="POST">
+
+            <div class="field">
+                <label>Category Name *</label>
+
+                <input
+                    type="text"
+                    name="category_name"
+                    required
+                    maxlength="100"
+                    value="{{ category.category_name if category else '' }}"
+                    placeholder="e.g. Fresh Vegetables"
+                >
+            </div>
+
+            <div class="field">
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    placeholder="Describe the category..."
+                >{{ category.description if category else '' }}</textarea>
+            </div>
+
+            <div class="field">
+                <label>Status</label>
+
+                <select name="status">
+
+                    <option value="Active"
+                        {% if not category or category.status == 'Active' %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="Inactive"
+                        {% if category and category.status == 'Inactive' %}selected{% endif %}>
+                        Inactive
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" class="btn primary">
+                    Save Category
+                </button>
+
+                <a href="{{ url_for('main.admin_categories') }}"
+                   class="btn secondary">
+                    Cancel
+                </a>
+
+                <a href="{{ url_for('main.admin_dashboard') }}"
+                   class="btn secondary">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}AGRI MART | Agricultural Products & Supplies{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+
+    <div class="hero-content">
+        <span class="hero-tag">WELCOME TO AGRI MART</span>
+
+        <h1>Growing Better.<br>Living Better.</h1>
+
+        <p>
+            Discover quality agricultural produce, farm supplies and
+            convenient shopping from your preferred store.
+        </p>
+
+        <a href="#products" class="primary-btn">EXPLORE PRODUCTS</a>
+    </div>
+
+    <div class="hero-showcase">
+
+        {% set showcase_images = [
+            ('https://img.magnific.com/premium-photo/rows-banana-trees-lush-plantation_998780-11923.jpg?q=80&semt=ais_hybrid&w=1000', 'BANANA PLANTATIONS', 'Growing tropical produce'),
+            ('https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=1000&auto=format&fit=crop', 'MAIZE FARMING', 'Growing food for tomorrow'),
+            ('https://tapchinuoc.qltns.mediacdn.vn/428507764633956352/2022/11/21/anh-bai-thanh-2-16690145051062131166233.jpg', 'RICE CULTIVATION', 'Water, growth and abundance'),
+            ('https://www.profitableventure.com/wp-content/uploads/2024/11/Apple-Orchard-Business.jpg.webp', 'APPLE ORCHARDS', 'Nature at its finest'),
+            ('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1000&auto=format&fit=crop', 'MODERN IRRIGATION', 'Smarter farming solutions'),
+            ('https://image.chitra.live/api/v1/wps/913c779/c0596414-6c81-4f91-b8c6-26a345b38b94/8/Harvesting-535873737-1-679x419.jpg', 'WHEAT HARVESTING', 'Harvesting opportunities'),
+            ('https://images.unsplash.com/photo-1499529112087-3cb3b73cec95?w=1000&auto=format&fit=crop', 'GREEN FARMING', 'Building a greener future'),
+            ('https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=1000&auto=format&fit=crop', 'TOMATO FARMING', 'Freshness from the farm'),
+            ('https://d3fwccq2bzlel7.cloudfront.net/Pictures/1024x536/0/8/3/84083_hallsavocadofarm_599750.jpg', 'AVOCADO PLANTATIONS', 'Quality fruit production'),
+            ('https://media.potatopro.com/hzpc-potato-harvesting-2400.jpg', 'POTATO HARVESTING', 'From the soil to the market')
+        ] %}
+
+        {% for image, label, caption in showcase_images %}
+
+        <div class="showcase-slide {% if loop.first %}active{% endif %}">
+
+            <img src="{{ image }}"
+                 alt="{{ label }}"
+                 {% if not loop.first %}loading="lazy"{% endif %}
+                 onerror="this.classList.add('image-failed');">
+
+            <div class="showcase-caption">
+                <span>{{ label }}</span>
+                <h3>{{ caption }}</h3>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="showcase-indicators">
+
+            {% for image, label, caption in showcase_images %}
+                <button type="button"
+                        class="showcase-dot {% if loop.first %}active{% endif %}"
+                        aria-label="Show {{ label }}">
+                </button>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="store-selection">
+
+    <div>
+        <span class="section-label">SHOP FROM YOUR PREFERRED LOCATION</span>
+        <h2>Choose Your Store</h2>
+        <p>Your orders will be handled by the store you select.</p>
+    </div>
+
+    <div class="store-options">
+
+        {% for branch in branches %}
+
+        <a href="{{ url_for('main.select_branch', branch_id=branch.branch_id) }}"
+           class="store-card {% if branch.branch_id == selected_branch_id %}active{% endif %}">
+
+            <span class="store-icon">📍</span>
+
+            <div>
+                <strong>{{ branch.branch_name }}</strong>
+                <small>{{ branch.location }}</small>
+            </div>
+
+            {% if branch.branch_id == selected_branch_id %}
+                <span class="selected-badge">SELECTED</span>
+            {% endif %}
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<section class="products-section" id="products">
+
+    <div class="section-heading">
+
+        <div>
+            <span class="section-label">QUALITY AGRICULTURAL PRODUCE</span>
+            <h2>Explore Our Products</h2>
+
+            <p>
+                Shopping from:
+                <strong>
+                    {{ selected_branch.branch_name if selected_branch else 'Select a store' }}
+                </strong>
+            </p>
+        </div>
+
+        <a href="{{ url_for('main.cart') }}" class="cart-link">
+            🛒 View Shopping Cart
+            ({{ session.get('cart', {}).values()|sum }})
+        </a>
+
+    </div>
+
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        {% set product_name = product.product_name|lower %}
+
+        <div class="product-card">
+
+            <div class="product-image">
+
+                {% if 'tomato' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=600&auto=format&fit=crop"
+                         alt="Fresh tomatoes" loading="lazy">
+
+                {% elif 'potato' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600&auto=format&fit=crop"
+                         alt="Fresh potatoes" loading="lazy">
+
+                {% elif 'onion' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1508747703725-719777637510?w=600&auto=format&fit=crop"
+                         alt="Fresh onions" loading="lazy">
+
+                {% elif 'capsicum' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=600&auto=format&fit=crop"
+                         alt="Green capsicum" loading="lazy">
+
+                {% elif 'carrot' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1445282768818-728615cc910a?w=600&auto=format&fit=crop"
+                         alt="Fresh carrots" loading="lazy">
+
+                {% elif 'maize' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=600&auto=format&fit=crop"
+                         alt="Dry maize" loading="lazy">
+
+                {% elif 'avocado' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600&auto=format&fit=crop"
+                         alt="Fresh avocados" loading="lazy">
+
+                {% elif 'banana' in product_name %}
+                    <img src="https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&auto=format&fit=crop"
+                         alt="Fresh bananas" loading="lazy">
+
+                {% elif product.product_image %}
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.product_image) }}"
+                         alt="{{ product.product_name }}" loading="lazy">
+
+                {% else %}
+                    <div class="product-image-placeholder">🌱</div>
+                {% endif %}
+
+                {% if product.featured %}
+                    <span class="featured-label">POPULAR</span>
+                {% endif %}
+
+            </div>
+
+            <div class="product-details">
+
+                <span class="product-category">FARM PRODUCE</span>
+
+                <h3>{{ product.product_name }}</h3>
+
+                <p>
+                    {{ product.product_description or 'Quality agricultural produce.' }}
+                </p>
+
+                <div class="product-price">
+                    KSh {{ "{:,.2f}".format(product.price) }}
+                    <small>/ {{ product.unit }}</small>
+                </div>
+
+                <div class="stock-info">
+
+                    {% if product.stock_quantity > 0 %}
+                        <span class="in-stock">● Available</span>
+                        <span>{{ product.stock_quantity }} {{ product.unit }}</span>
+                    {% else %}
+                        <span class="out-stock">● Out of Stock</span>
+                    {% endif %}
+
+                </div>
+
+                {% if product.stock_quantity > 0 %}
+
+                <form method="POST"
+                      action="{{ url_for('main.add_to_cart', product_id=product.product_id) }}"
+                      class="add-cart-form">
+
+                    <input type="number"
+                           name="quantity"
+                           value="1"
+                           min="1"
+                           max="{{ product.stock_quantity }}"
+                           required>
+
+                    <button type="submit">ADD TO CART +</button>
+
+                </form>
+
+                {% else %}
+
+                <button class="disabled-btn" disabled>
+                    CURRENTLY UNAVAILABLE
+                </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-products">
+            <span>🌱</span>
+            <h3>No Products Available</h3>
+            <p>There are currently no products listed for this store.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<section class="benefits-section">
+
+    <div class="benefit-item">
+        <span>🌿</span>
+        <h3>Quality Produce</h3>
+        <p>Carefully selected agricultural products.</p>
+    </div>
+
+    <div class="benefit-item">
+        <span>🛒</span>
+        <h3>Easy Ordering</h3>
+        <p>Shop without creating an account.</p>
+    </div>
+
+    <div class="benefit-item">
+        <span>📍</span>
+        <h3>Multiple Stores</h3>
+        <p>Choose your preferred shopping location.</p>
+    </div>
+
+    <div class="benefit-item">
+        <span>📱</span>
+        <h3>WhatsApp Orders</h3>
+        <p>Convenient communication with the seller.</p>
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const slides = document.querySelectorAll(".showcase-slide");
+    const dots = document.querySelectorAll(".showcase-dot");
+
+    if (!slides.length) return;
+
+    let currentSlide = 0;
+    let timer;
+
+    function showSlide(index) {
+
+        slides.forEach(slide => slide.classList.remove("active"));
+        dots.forEach(dot => dot.classList.remove("active"));
+
+        slides[index].classList.add("active");
+        dots[index].classList.add("active");
+
+        currentSlide = index;
+    }
+
+    function startRotation() {
+
+        timer = setInterval(function () {
+
+            let nextSlide = (currentSlide + 1) % slides.length;
+            showSlide(nextSlide);
+
+        }, 4500);
+
+    }
+
+    dots.forEach((dot, index) => {
+
+        dot.addEventListener("click", function () {
+
+            clearInterval(timer);
+            showSlide(index);
+            startRotation();
+
+        });
+
+    });
+
+    startRotation();
+
+});
+</script>
+
+{% endblock %}

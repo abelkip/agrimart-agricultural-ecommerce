@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AGRI MART | Christmas Festive Season{% endblock %}</title>
+
+    <link rel="preconnect" href="https://images.pexels.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+
+    <style>
+        :root {
+            --christmas-red: #9f263b;
+            --christmas-burgundy: #671b2b;
+            --christmas-green: #155438;
+            --christmas-deep: #092f21;
+            --christmas-gold: #d9b36a;
+            --christmas-ivory: #faf5e9;
+            --christmas-text: #26372e;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--christmas-text);
+            background: #faf9f5;
+        }
+
+        /* FESTIVE ANNOUNCEMENT */
+
+        .christmas-announcement {
+            min-height: 37px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: var(--christmas-deep);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-align: center;
+        }
+
+        .christmas-announcement .gold-line {
+            width: 25px;
+            height: 1px;
+            background: var(--christmas-gold);
+        }
+
+        /* CHRISTMAS HERO */
+
+        .christmas-celebration {
+            position: relative;
+            width: 100%;
+            min-height: 440px;
+            overflow: hidden;
+            background: #102b20;
+            isolation: isolate;
+        }
+
+        .christmas-hero-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 45%;
+            z-index: -2;
+        }
+
+        .christmas-celebration::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(5, 27, 19, .94) 0%,
+                    rgba(5, 27, 19, .83) 35%,
+                    rgba(5, 27, 19, .34) 70%,
+                    rgba(5, 27, 19, .18) 100%
+                );
+            z-index: -1;
+        }
+
+        .christmas-hero-content {
+            max-width: 1250px;
+            min-height: 440px;
+            margin: auto;
+            padding: 65px 35px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .christmas-hero-text {
+            max-width: 590px;
+            color: #fff;
+        }
+
+        .christmas-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--christmas-gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .christmas-eyebrow::before {
+            content: "";
+            width: 35px;
+            height: 1px;
+            background: var(--christmas-gold);
+        }
+
+        .christmas-hero-text h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(38px, 5vw, 65px);
+            line-height: 1.12;
+            font-weight: 700;
+            margin: 0 0 20px;
+            color: #fff8e9;
+        }
+
+        .christmas-hero-text h1 span {
+            color: var(--christmas-gold);
+            display: block;
+        }
+
+        .christmas-hero-text p {
+            max-width: 490px;
+            color: rgba(255,255,255,.85);
+            font-size: 15px;
+            line-height: 1.9;
+            margin-bottom: 27px;
+        }
+
+        .christmas-hero-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 0 27px;
+            background: var(--christmas-gold);
+            color: #252b20;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: .25s ease;
+        }
+
+        .christmas-hero-button:hover {
+            background: #f0d49c;
+            transform: translateY(-3px);
+        }
+
+        .christmas-scripture {
+            display: block;
+            margin-top: 22px;
+            color: rgba(255,255,255,.7);
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* FESTIVE PHOTO STRIP */
+
+        .christmas-photo-strip {
+            background: var(--christmas-ivory);
+            padding: 24px 20px;
+            border-bottom: 1px solid #e9dfca;
+        }
+
+        .christmas-photo-inner {
+            max-width: 1250px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+        }
+
+        .christmas-photo-card {
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 5px;
+            background: #173a29;
+        }
+
+        .christmas-photo-card img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transition: transform .6s ease;
+        }
+
+        .christmas-photo-card:hover img {
+            transform: scale(1.07);
+        }
+
+        .christmas-photo-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                0deg,
+                rgba(5,25,17,.83),
+                transparent 75%
+            );
+        }
+
+        .christmas-photo-label {
+            position: absolute;
+            bottom: 15px;
+            left: 17px;
+            z-index: 2;
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        /* HEADER */
+
+        .main-header {
+            position: relative;
+            z-index: 10;
+            background: #fffdf8;
+            border-bottom: 3px solid var(--christmas-gold);
+            box-shadow: 0 4px 18px rgba(20, 40, 27, .06);
+        }
+
+        .header-container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .main-header .brand-logo {
+            max-height: 75px;
+            object-fit: contain;
+        }
+
+        .main-nav a {
+            transition: .25s ease;
+        }
+
+        .main-nav a:hover {
+            color: var(--christmas-red);
+        }
+
+        .header-cart {
+            border-radius: 25px;
+            padding: 9px 15px;
+        }
+
+        .cart-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            min-height: 20px;
+            background: var(--christmas-red);
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 5px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .management-link {
+            border: 1px solid var(--christmas-green);
+            border-radius: 20px;
+            padding: 8px 15px;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-container {
+            padding: 10px 20px;
+        }
+
+        /* FOOTER */
+
+        .main-footer {
+            position: relative;
+            overflow: hidden;
+            padding: 45px 20px 0;
+            background:
+                linear-gradient(
+                    135deg,
+                    #092d20,
+                    #155438,
+                    #092d20
+                );
+            color: #fff;
+            border-top: 4px solid var(--christmas-gold);
+            text-align: center;
+        }
+
+        .footer-photo-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .footer-photo-decoration img {
+            width: 65px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--christmas-gold);
+        }
+
+        .main-footer h2 {
+            color: var(--christmas-gold);
+            font-family: 'Playfair Display', Georgia, serif;
+            letter-spacing: 3px;
+            font-size: 27px;
+        }
+
+        .main-footer p {
+            color: #f5ead8;
+            font-size: 13px;
+        }
+
+        .footer-festive {
+            color: var(--christmas-gold);
+            font-size: 11px;
+            margin-top: 18px;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,.15);
+            margin-top: 28px;
+            padding: 19px 10px;
+            color: #e9dfcf;
+            font-size: 12px;
+            line-height: 2;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+
+            .christmas-announcement {
+                font-size: 9px;
+                letter-spacing: 1px;
+                gap: 7px;
+            }
+
+            .christmas-celebration,
+            .christmas-hero-content {
+                min-height: 390px;
+            }
+
+            .christmas-hero-image {
+                object-position: 57% center;
+            }
+
+            .christmas-celebration::after {
+                background: linear-gradient(
+                    90deg,
+                    rgba(5,27,19,.91),
+                    rgba(5,27,19,.55)
+                );
+            }
+
+            .christmas-hero-content {
+                padding: 45px 23px;
+            }
+
+            .christmas-hero-text h1 {
+                font-size: 39px;
+            }
+
+            .christmas-hero-text p {
+                font-size: 13px;
+            }
+
+            .christmas-photo-strip {
+                padding: 15px;
+            }
+
+            .christmas-photo-inner {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .christmas-photo-card {
+                height: 120px;
+            }
+
+            .christmas-photo-card:last-child {
+                display: none;
+            }
+
+            .christmas-photo-label {
+                font-size: 15px;
+                left: 11px;
+                bottom: 11px;
+            }
+
+            .footer-photo-decoration img {
+                width: 52px;
+                height: 52px;
+            }
+
+            .main-footer {
+                padding-top: 35px;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .christmas-hero-text h1 {
+                font-size: 34px;
+            }
+
+            .christmas-hero-content {
+                padding: 38px 18px;
+            }
+
+            .christmas-photo-card {
+                height: 105px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+
+<!-- CHRISTMAS ANNOUNCEMENT -->
+
+<div class="christmas-announcement">
+    <span class="gold-line"></span>
+    MERRY CHRISTMAS & HAPPY FESTIVE SEASON
+    <span class="gold-line"></span>
+</div>
+
+<!-- CHRISTMAS NATIVITY HERO -->
+
+<section class="christmas-celebration">
+
+    <img
+        class="christmas-hero-image"
+        src="https://images.pexels.com/photos/14692977/pexels-photo-14692977.jpeg?auto=compress&cs=tinysrgb&w=2000"
+        alt="Christmas Nativity scene showing Baby Jesus, Mary, Joseph and angels"
+        fetchpriority="high"
+    >
+
+    <div class="christmas-hero-content">
+
+        <div class="christmas-hero-text">
+
+            <div class="christmas-eyebrow">
+                A Season of Hope and Joy
+            </div>
+
+            <h1>
+                Celebrate the
+                <span>Miracle of Christmas</span>
+            </h1>
+
+            <p>
+                As we celebrate the birth of Jesus Christ, may this
+                season bring peace, love, gratitude and abundant blessings
+                to every home. Celebrate Christmas with AGRI MART.
+            </p>
+
+            <a href="{{ url_for('main.shop') }}" class="christmas-hero-button">
+                Explore Our Products
+            </a>
+
+            <span class="christmas-scripture">
+                "For unto us a child is born, unto us a son is given."
+                — Isaiah 9:6
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- REAL CHRISTMAS PHOTOGRAPHY -->
+
+<section class="christmas-photo-strip">
+
+    <div class="christmas-photo-inner">
+
+        <div class="christmas-photo-card">
+            <img
+                src="https://images.pexels.com/photos/35385289/pexels-photo-35385289.jpeg?auto=compress&cs=tinysrgb&w=800"
+                alt="Beautifully decorated Christmas tree with festive lights"
+                loading="lazy"
+            >
+            <div class="christmas-photo-label">
+                Christmas Magic
+            </div>
+        </div>
+
+        <div class="christmas-photo-card">
+            <img
+                src="https://images.pexels.com/photos/10614169/pexels-photo-10614169.jpeg?auto=compress&cs=tinysrgb&w=800"
+                alt="Beautiful red Christmas poinsettia flowers"
+                loading="lazy"
+            >
+            <div class="christmas-photo-label">
+                Festive Beauty
+            </div>
+        </div>
+
+        <div class="christmas-photo-card">
+            <img
+                src="https://images.pexels.com/photos/14876675/pexels-photo-14876675.jpeg?auto=compress&cs=tinysrgb&w=800"
+                alt="Christmas tree decorated with ornaments and warm lights"
+                loading="lazy"
+            >
+            <div class="christmas-photo-label">
+                Season of Joy
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MAIN HEADER -->
+
+<header class="main-header">
+
+    <div class="header-container">
+
+        <a href="{{ url_for('main.index') }}" class="brand" aria-label="AGRI MART Home">
+
+            <img
+                src="{{ url_for('static', filename='images/Agri Mart Farm Fresh Logo.png') }}"
+                alt="AGRI MART - Farm Fresh"
+                class="brand-logo"
+            >
+
+        </a>
+
+        <nav class="main-nav">
+
+            <a href="{{ url_for('main.index') }}">Home</a>
+
+            <a href="{{ url_for('main.shop') }}">Shop</a>
+
+            <a href="{{ url_for('main.cart') }}" class="header-cart">
+                My Cart
+                <span class="cart-count">
+                    {{ session.get('cart', {}).values()|sum }}
+                </span>
+            </a>
+
+            <a href="/admin/login" class="management-link">
+                Management
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+<!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        <div class="flash-container">
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+{% endwith %}
+
+<!-- PAGE CONTENT -->
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+
+<footer class="main-footer">
+
+    <div class="footer-photo-decoration">
+
+        <img
+            src="https://images.pexels.com/photos/35385289/pexels-photo-35385289.jpeg?auto=compress&cs=tinysrgb&w=200"
+            alt="Christmas tree"
+            loading="lazy"
+        >
+
+        <img
+            src="https://images.pexels.com/photos/14692977/pexels-photo-14692977.jpeg?auto=compress&cs=tinysrgb&w=200"
+            alt="Nativity scene"
+            loading="lazy"
+        >
+
+        <img
+            src="https://images.pexels.com/photos/10614169/pexels-photo-10614169.jpeg?auto=compress&cs=tinysrgb&w=200"
+            alt="Christmas flowers"
+            loading="lazy"
+        >
+
+    </div>
+
+    <h2>AGRI MART</h2>
+
+    <p>Your Farm Products, Just a Click Away.</p>
+
+    <p>Quality Agricultural Products | Convenient Ordering</p>
+
+    <div class="footer-festive">
+        SEASON'S GREETINGS · MERRY CHRISTMAS · HAPPY NEW YEAR
+    </div>
+
+    <div class="footer-bottom">
+
+        © 2026 AGRI MART. All Rights Reserved.
+
+        <br>
+
+        Powered by Code-Break Technologies
+
+    </div>
+
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

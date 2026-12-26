@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | AGRI MART</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #103d2c, #176b45, #092d20);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: #fffdf7;
+            padding: 45px 38px;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand h1 {
+            color: #176b45;
+            font-size: 30px;
+            letter-spacing: 2px;
+        }
+
+        .brand p {
+            color: #9b8252;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .login-heading {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-heading h2 {
+            color: #173b2b;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .login-heading p {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #294536;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce5dc;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #176b45;
+            box-shadow: 0 0 0 3px rgba(23,107,69,.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #176b45;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: #103d2c;
+        }
+
+        .flash-container {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .flash-message.error {
+            background: #fde8e7;
+            color: #a12d28;
+        }
+
+        .flash-message.success {
+            background: #e5f4e9;
+            color: #176b45;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #176b45;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #999;
+            font-size: 11px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="brand">
+        <h1>AGRI MART</h1>
+        <p>YOUR FARM PRODUCTS, JUST A CLICK AWAY.</p>
+    </div>
+
+    <div class="login-heading">
+        <h2>Management Portal</h2>
+        <p>Sign in to access the administration system.</p>
+    </div>
+
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <form method="POST" action="{{ url_for('main.admin_login') }}">
+
+        <div class="form-group">
+            <label for="email">Administrator Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email address"
+                required
+                autocomplete="username"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+            >
+        </div>
+
+        <button type="submit">Sign In to Dashboard</button>
+
+    </form>
+
+    <a href="{{ url_for('main.index') }}" class="back-link">
+        ← Return to Customer Shop
+    </a>
+
+    <div class="footer">
+        Powered by Code-Break Technologies
+    </div>
+
+</div>
+
+</body>
+</html>

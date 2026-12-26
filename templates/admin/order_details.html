@@ -1,0 +1,622 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.order-details-page {
+    --gold: #D6B879;
+    --gold-light: #F0D9A8;
+    --bg: #171C25;
+    --panel: #222936;
+    --panel-light: #293342;
+    --border: #364150;
+    --text: #E8EAF0;
+    --muted: #9CA8B8;
+
+    min-height: 100vh;
+    padding: 30px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.order-details-page * {
+    box-sizing: border-box;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.order-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: #F4F0E7;
+}
+
+.order-header p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.order-number {
+    color: var(--gold-light);
+    font-weight: 800;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.order-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid #465365;
+    background: #303A49;
+    color: #E6D4AC;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.order-btn:hover {
+    background: #3A4656;
+    border-color: var(--gold);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.order-btn.gold {
+    background: linear-gradient(135deg, #C6A15B, #E2C98F);
+    color: #252B34;
+    border: none;
+}
+
+.order-btn.gold:hover {
+    background: #F0D9A8;
+    color: #252B34;
+}
+
+.order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.order-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 30px #00000018;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 17px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-heading h2 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--gold-light);
+    font-weight: 800;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.info-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-bottom: 8px;
+}
+
+.info-item strong {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    border: 1px solid transparent;
+}
+
+.status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-pending {
+    background: #493B25;
+    color: #F0C675;
+    border-color: #70572F;
+}
+
+.status-confirmed {
+    background: #263D57;
+    color: #91BCEB;
+    border-color: #3E5F82;
+}
+
+.status-processing {
+    background: #403455;
+    color: #C1A8F0;
+    border-color: #625080;
+}
+
+.status-completed {
+    background: #254638;
+    color: #86D4A9;
+    border-color: #37694E;
+}
+
+.status-cancelled {
+    background: #4C3034;
+    color: #EBA09A;
+    border-color: #78464A;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.order-table th {
+    padding: 15px;
+    text-align: left;
+    background: linear-gradient(110deg, #303B4B, #263140);
+    color: var(--gold-light);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    border-bottom: 2px solid #B99A62;
+}
+
+.order-table td {
+    padding: 15px;
+    font-size: 12px;
+    color: #D3D9E1;
+    border-bottom: 1px solid var(--border);
+}
+
+.order-table tbody tr {
+    background: #222936;
+}
+
+.order-table tbody tr:nth-child(even) {
+    background: #27313F;
+}
+
+.order-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.product-name {
+    font-weight: 800;
+    color: var(--gold-light) !important;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+    padding: 18px;
+    background: #303B4B;
+    border: 1px solid #465365;
+    border-radius: 9px;
+}
+
+.order-total span {
+    color: #C4CBD5;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-total strong {
+    color: var(--gold-light);
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.order-select {
+    width: 100%;
+    padding: 12px;
+    background: #19212C;
+    color: var(--text);
+    border: 1px solid #465365;
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 13px;
+    font-family: inherit;
+}
+
+.order-select:focus {
+    border-color: var(--gold);
+}
+
+.order-select option {
+    background: #222936;
+}
+
+.full-btn {
+    width: 100%;
+}
+
+.whatsapp-status {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 7px;
+    background: #254638;
+    color: #86D4A9;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.notes-box {
+    background: #19212C;
+    padding: 15px;
+    border-radius: 8px;
+    color: #C9D0DA;
+    font-size: 12px;
+    line-height: 1.7;
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.empty-items {
+    padding: 30px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .order-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .order-details-page {
+        padding: 15px;
+    }
+
+    .order-header h1 {
+        font-size: 23px;
+    }
+
+    .order-panel {
+        padding: 16px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .order-total strong {
+        font-size: 19px;
+    }
+}
+</style>
+
+{% set current_status = order.order_status|lower %}
+
+<div class="order-details-page">
+
+    <!-- HEADER -->
+    <div class="order-header">
+
+        <div>
+            <h1>Order Details</h1>
+            <p>Complete customer order information and transaction records.</p>
+
+            <div class="order-number">
+                {{ order.order_number }}
+            </div>
+        </div>
+
+        <a href="{{ url_for('main.admin_orders') }}" class="order-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Orders
+        </a>
+
+    </div>
+
+
+    <div class="order-layout">
+
+        <!-- LEFT COLUMN -->
+        <div>
+
+            <!-- CUSTOMER INFORMATION -->
+            <div class="order-panel">
+
+                <div class="panel-heading">
+                    <h2><i class="fas fa-user-circle"></i> Customer Information</h2>
+                </div>
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+                        <span>Customer Name</span>
+                        <strong>{{ order.customer_name or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Phone Number</span>
+                        <strong>{{ order.phone or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Email Address</span>
+                        <strong>{{ order.email or 'Not provided' }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Delivery Location</span>
+                        <strong>{{ order.delivery_location or 'N/A' }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ORDER ITEMS -->
+            <div class="order-panel">
+
+                <div class="panel-heading">
+                    <h2><i class="fas fa-shopping-basket"></i> Ordered Products</h2>
+                    <span style="color:var(--muted);font-size:11px;">
+                        {{ items|length }} item(s)
+                    </span>
+                </div>
+
+                <div class="table-wrap">
+
+                    <table class="order-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for item in items %}
+
+                            <tr>
+                                <td class="product-name">
+                                    {{ item.product_name or 'Product unavailable' }}
+                                </td>
+
+                                <td>
+                                    {{ item.quantity }}
+                                    {{ item.unit or '' }}
+                                </td>
+
+                                <td>
+                                    KSh {{ "%.2f"|format(item.unit_price|float) }}
+                                </td>
+
+                                <td>
+                                    KSh {{ "%.2f"|format(item.subtotal|float) }}
+                                </td>
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="4" class="empty-items">
+                                    No products were found for this order.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="order-total">
+                    <span>ORDER TOTAL</span>
+
+                    <strong>
+                        KSh {{ "%.2f"|format(order.total_amount|float) }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <!-- ORDER NOTES -->
+            {% if order.notes %}
+            <div class="order-panel">
+
+                <div class="panel-heading">
+                    <h2><i class="fas fa-sticky-note"></i> Order Notes</h2>
+                </div>
+
+                <div class="notes-box">
+                    {{ order.notes }}
+                </div>
+
+            </div>
+            {% endif %}
+
+        </div>
+
+
+        <!-- RIGHT COLUMN -->
+        <div>
+
+            <!-- ORDER INFORMATION -->
+            <div class="order-panel">
+
+                <div class="panel-heading">
+                    <h2><i class="fas fa-receipt"></i> Order Information</h2>
+                </div>
+
+                <div class="info-grid" style="grid-template-columns:1fr;">
+
+                    <div class="info-item">
+                        <span>Order Number</span>
+                        <strong>{{ order.order_number }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Order Date</span>
+                        <strong>{{ order.order_date }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Assigned Branch</span>
+                        <strong>{{ order.branch_name or 'N/A' }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Current Order Status</span>
+
+                        <strong>
+                            <span class="status-badge status-{{ current_status }}">
+                                {{ order.order_status }}
+                            </span>
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>WhatsApp Status</span>
+
+                        <strong>
+                            <span class="whatsapp-status">
+                                {{ order.whatsapp_status or 'Not Sent' }}
+                            </span>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- UPDATE STATUS -->
+            <div class="order-panel">
+
+                <div class="panel-heading">
+                    <h2><i class="fas fa-sync-alt"></i> Update Order Status</h2>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('main.admin_update_order_status', order_id=order.order_id) }}">
+
+                    <label style="display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:9px;">
+                        SELECT NEW STATUS
+                    </label>
+
+                    <select name="order_status" class="order-select" required>
+
+                        {% for status in ['Pending','Confirmed','Processing','Completed','Cancelled'] %}
+
+                        <option value="{{ status }}"
+                            {% if order.order_status == status %}selected{% endif %}
+                            {% if order.order_status == 'Cancelled' and status != 'Cancelled' %}disabled{% endif %}>
+                            {{ status }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit" class="order-btn gold full-btn">
+                        <i class="fas fa-save"></i>
+                        Update Status
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- QUICK NAVIGATION -->
+            <div class="order-panel">
+
+                <div class="panel-heading">
+                    <h2><i class="fas fa-compass"></i> Quick Navigation</h2>
+                </div>
+
+                <a href="{{ url_for('main.admin_orders') }}"
+                   class="order-btn full-btn"
+                   style="margin-bottom:12px;">
+                    <i class="fas fa-list"></i>
+                    All Orders
+                </a>
+
+                <a href="{{ url_for('main.admin_dashboard') }}"
+                   class="order-btn full-btn">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Management Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
