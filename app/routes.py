@@ -455,8 +455,6 @@ def remove_from_cart(product_id):
     session["cart"] = cart
 
     return redirect(url_for("main.cart"))
-
-
 @main.route("/checkout", methods=["GET", "POST"])
 def checkout():
     branch_id = session.get("branch_id")
@@ -490,6 +488,190 @@ def checkout():
         cursor.close()
         db.close()
 
+    if request.method == "GET":
+        return render_template(
+            "customer/checkout.html",
+            items=items,
+            total=total,
+            selected_branch=selected_branch
+        )
+
+    customer_name = request.form.get("customer_name", "").strip()
+    phone = request.form.get("phone", "").strip()
+    email = request.form.get("email", "").strip()
+    location = request.form.get("location", "").strip()
+
+    if not customer_name or not phone or not location:
+        flash("Please complete all required fields.", "error")
+        return redirect(url_for("main.checkout"))
+
+    db = get_db_connection()
+
+    if not db:
+        return "Database connection failed."
+
+    cursor = db.cursor(dictionary=True)
+
+    try:
+        db.start_transaction()
+
+        verified_items = []
+        verified_total = 0
+
+        # Verify products and stock availability.
+        for item in items:
+            cursor.execute("""
+                SELECT p.product_id, p.product_name, p.price, p.unit,
+                       bi.stock_quantity
+                FROM products p
+                JOIN branch_inventory bi
+                    ON p.product_id = bi.product_id
+                WHERE p.product_id = %s
+                  AND bi.branch_id = %s
+                  AND p.status = 'Active'
+                FOR UPDATE
+            """, (item["product_id"], branch_id))
+
+            product = cursor.fetchone()
+
+            if not product:
+                raise ValueError("A selected product is unavailable.")
+
+            if item["quantity"] > float(product["stock_quantity"]):
+                raise ValueError(
+                    f"Insufficient stock for {product['product_name']}."
+                )
+
+            product["quantity"] = item["quantity"]
+            product["subtotal"] = (
+                float(product["price"]) * item["quantity"]
+            )
+
+            verified_items.append(product)
+            verified_total += product["subtotal"]
+
+        # Generate customer ID.
+        cursor.execute("""
+            SELECT NEXTVAL(customer_id_seq) AS customer_id
+        """)
+
+        customer_id = cursor.fetchone()["customer_id"]
+
+        # Save customer.
+        cursor.execute("""
+            INSERT INTO customers
+                (customer_id, customer_name, phone, email, delivery_location)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (
+            customer_id,
+            customer_name,
+            phone,
+            email or None,
+            location
+        ))
+
+        # Generate order ID.
+        cursor.execute("""
+            SELECT NEXTVAL(order_id_seq) AS order_id
+        """)
+
+        order_id = cursor.fetchone()["order_id"]
+
+        order_number = (
+            "AGM-" + datetime.now().strftime("%Y%m%d%H%M%S")
+            + "-" + secrets.token_hex(2).upper()
+        )
+
+        # Save order with explicitly generated ID.
+        cursor.execute("""
+            INSERT INTO orders
+                (order_id, order_number, customer_id, branch_id,
+                 total_amount, order_status, whatsapp_status)
+            VALUES (%s, %s, %s, %s, %s, 'Pending', 'Not Sent')
+        """, (
+            order_id,
+            order_number,
+            customer_id,
+            branch_id,
+            verified_total
+        ))
+
+        # Save order items with explicitly generated IDs.
+        for item in verified_items:
+
+            cursor.execute("""
+                SELECT NEXTVAL(order_item_id_seq) AS order_item_id
+            """)
+
+            order_item_id = cursor.fetchone()["order_item_id"]
+
+            cursor.execute("""
+                INSERT INTO order_items
+                    (order_item_id, order_id, product_id,
+                     quantity, unit_price, subtotal)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                order_item_id,
+                order_id,
+                item["product_id"],
+                item["quantity"],
+                item["price"],
+                item["subtotal"]
+            ))
+
+            # Deduct stock only after successful order-item insertion.
+            cursor.execute("""
+                UPDATE branch_inventory
+                SET stock_quantity = stock_quantity - %s
+                WHERE product_id = %s AND branch_id = %s
+            """, (
+                item["quantity"],
+                item["product_id"],
+                branch_id
+            ))
+
+        db.commit()
+
+        # Prepare WhatsApp order message.
+        message = (
+            f"NEW AGRI MART ORDER\n"
+            f"Order: {order_number}\n"
+            f"Store: {selected_branch['branch_name']}\n"
+            f"Customer: {customer_name}\n"
+            f"Phone: {phone}\n"
+            f"Delivery: {location}\n\n"
+            f"ORDER DETAILS:\n"
+        )
+
+        for item in verified_items:
+            message += (
+                f"{item['product_name']} - {item['quantity']} "
+                f"{item['unit']} - KSh {item['subtotal']:.2f}\n"
+            )
+
+        message += f"\nTOTAL: KSh {verified_total:.2f}"
+
+        whatsapp_url = (
+            f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message)}"
+        )
+
+        session["cart"] = {}
+
+        return render_template(
+            "customer/order_success.html",
+            order_number=order_number,
+            whatsapp_url=whatsapp_url,
+            selected_branch=selected_branch
+        )
+
+    except Exception as error:
+        db.rollback()
+        flash(str(error), "error")
+        return redirect(url_for("main.checkout"))
+
+    finally:
+        cursor.close()
+        db.close()
     if request.method == "GET":
         return render_template(
             "customer/checkout.html",
