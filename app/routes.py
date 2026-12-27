@@ -2045,3 +2045,31 @@ def admin_logout():
     flash("You have been logged out successfully.", "success")
 
     return redirect(url_for("main.admin_login"))
+# =========================================================
+# GOOGLE SEARCH CONSOLE - XML SITEMAP
+# =========================================================
+
+@main.route("/sitemap.xml")
+def sitemap():
+
+    from flask import make_response
+    from datetime import datetime, timezone
+
+    pages = [
+        {
+            "loc": url_for("main.index", _external=True),
+            "changefreq": "daily",
+            "priority": "1.0"
+        }
+    ]
+
+    xml = render_template(
+        "sitemap.xml",
+        pages=pages,
+        lastmod=datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    )
+
+    response = make_response(xml)
+    response.headers["Content-Type"] = "application/xml; charset=utf-8"
+
+    return response
