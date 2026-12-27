@@ -2057,7 +2057,7 @@ def sitemap():
 
     pages = [
         {
-            "loc": url_for("main.index", _external=True),
+           "loc": url_for("main.index", _external=True, _scheme="https"),
             "changefreq": "daily",
             "priority": "1.0"
         }
