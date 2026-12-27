@@ -548,14 +548,25 @@ def checkout():
 
             verified_items.append(product)
             verified_total += product["subtotal"]
+        # Generate a unique customer ID using the TiDB sequence.
+        cursor.execute("""
+            SELECT NEXTVAL(customer_id_seq) AS customer_id
+        """)
 
+        customer_id = cursor.fetchone()["customer_id"]
+
+        # Save the customer using the generated ID.
         cursor.execute("""
             INSERT INTO customers
-                (customer_name, phone, email, delivery_location)
-            VALUES (%s, %s, %s, %s)
-        """, (customer_name, phone, email or None, location))
-
-        customer_id = cursor.lastrowid
+                (customer_id, customer_name, phone, email, delivery_location)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (
+            customer_id,
+            customer_name,
+            phone,
+            email or None,
+            location
+        ))
 
         order_number = (
             "AGM-" + datetime.now().strftime("%Y%m%d%H%M%S")
