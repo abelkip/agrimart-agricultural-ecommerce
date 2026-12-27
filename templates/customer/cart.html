@@ -51,8 +51,8 @@
 
                 <a href="{{ url_for('main.remove_from_cart', product_id=item.product_id) }}"
                    class="remove-cart-item"
-                   onclick="return confirm('Remove this product from your cart?')">
-                    Remove
+                   data-product-name="{{ item.product_name|e }}">
+                    <span>✕</span> Remove
                 </a>
 
             </div>
@@ -60,7 +60,6 @@
             {% endfor %}
 
         </div>
-
 
         <aside class="cart-summary">
 
@@ -113,7 +112,67 @@
 
 </section>
 
+<!-- REMOVE PRODUCT CONFIRMATION MODAL -->
+
+<div class="remove-modal-overlay"
+     id="removeModal"
+     aria-hidden="true">
+
+    <div class="remove-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="removeModalTitle"
+         aria-describedby="removeModalDescription">
+
+        <button type="button"
+                class="modal-close"
+                id="closeRemoveModal"
+                aria-label="Close">
+            &times;
+        </button>
+
+        <div class="remove-modal-icon">
+            <span>!</span>
+        </div>
+
+        <span class="modal-label">CART UPDATE</span>
+
+        <h2 id="removeModalTitle">Remove Item?</h2>
+
+        <p id="removeModalDescription">
+            Are you sure you want to remove this product from your shopping cart?
+        </p>
+
+        <div class="modal-product-name" id="modalProductName">
+            Selected product
+        </div>
+
+        <div class="remove-modal-actions">
+
+            <button type="button"
+                    class="keep-item-btn"
+                    id="keepItemBtn">
+                Keep Item
+            </button>
+
+            <a href="#"
+               class="confirm-remove-btn"
+               id="confirmRemoveBtn">
+                Remove Item
+            </a>
+
+        </div>
+
+        <div class="modal-note">
+            You can always add this product again later.
+        </div>
+
+    </div>
+
+</div>
+
 <style>
+
 .cart-page {
     max-width: 1200px;
     margin: 50px auto 80px;
@@ -166,10 +225,12 @@
     background: var(--sage);
     border-radius: 10px;
     font-size: 30px;
+    flex-shrink: 0;
 }
 
 .cart-product-info {
     flex: 1;
+    min-width: 0;
 }
 
 .cart-product-info h3 {
@@ -213,12 +274,24 @@
     padding: 7px;
     border-radius: 5px;
     font-size: 11px;
+    cursor: pointer;
 }
 
 .remove-cart-item {
     color: #C94C4C;
     font-size: 12px;
     font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.remove-cart-item span {
+    margin-right: 3px;
+}
+
+.remove-cart-item:hover {
+    color: #9E3030;
 }
 
 .cart-summary {
@@ -241,6 +314,7 @@
     justify-content: space-between;
     margin: 15px 0;
     font-size: 13px;
+    gap: 10px;
 }
 
 .summary-row span,
@@ -268,6 +342,7 @@
     font-size: 12px;
     font-weight: 800;
     margin-top: 25px;
+    text-decoration: none;
 }
 
 .checkout-btn:hover {
@@ -281,6 +356,7 @@
     font-size: 12px;
     font-weight: 700;
     margin-top: 18px;
+    text-decoration: none;
 }
 
 .empty-cart {
@@ -304,6 +380,336 @@
     color: var(--muted);
     margin-bottom: 25px;
 }
+
+/* REMOVE CONFIRMATION MODAL */
+
+.remove-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(20, 34, 26, 0.65);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.remove-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.remove-modal {
+    position: relative;
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 38px 30px 25px;
+    text-align: center;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.22);
+    transform: translateY(20px) scale(0.96);
+    transition: transform 0.25s ease;
+}
+
+.remove-modal-overlay.active .remove-modal {
+    transform: translateY(0) scale(1);
+}
+
+.modal-close {
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 50%;
+    background: #f3f5f3;
+    color: #66736a;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.remove-modal-icon {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff0ed;
+    border-radius: 50%;
+}
+
+.remove-modal-icon span {
+    width: 35px;
+    height: 35px;
+    border: 2px solid #d9574f;
+    color: #d9574f;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.modal-label {
+    color: #C47B48;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.remove-modal h2 {
+    color: #244D35;
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    margin: 9px 0 10px;
+}
+
+.remove-modal > p {
+    color: #778078;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 auto 17px;
+    max-width: 310px;
+}
+
+.modal-product-name {
+    background: #f4f7f3;
+    border: 1px solid #e7eee6;
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 22px;
+    color: #244D35;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.remove-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+}
+
+.keep-item-btn,
+.confirm-remove-btn {
+    min-height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.keep-item-btn {
+    background: #f1f5f0;
+    border: 1px solid #e1e9df;
+    color: #244D35;
+}
+
+.keep-item-btn:hover {
+    background: #e5eee3;
+}
+
+.confirm-remove-btn {
+    background: #d9534f;
+    color: white;
+    border: 1px solid #d9534f;
+}
+
+.confirm-remove-btn:hover {
+    background: #b83c38;
+}
+
+.modal-note {
+    margin-top: 18px;
+    font-size: 10px;
+    color: #9ba39b;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary {
+        width: 100%;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .cart-page {
+        margin: 28px auto 50px;
+        padding: 0 14px;
+    }
+
+    .cart-heading h1 {
+        font-size: 29px;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 55px 1fr auto;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .cart-product-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 25px;
+    }
+
+    .cart-product-info h3 {
+        font-size: 14px;
+        margin-top: 0;
+    }
+
+    .cart-quantity-form {
+        grid-column: 1 / 3;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .cart-quantity-form input {
+        width: 65px;
+    }
+
+    .cart-quantity-form button {
+        padding: 9px 13px;
+    }
+
+    .remove-cart-item {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+    }
+
+    .cart-summary {
+        padding: 20px;
+    }
+
+    .remove-modal {
+        max-width: 370px;
+        padding: 35px 20px 22px;
+        border-radius: 17px;
+    }
+
+    .remove-modal h2 {
+        font-size: 24px;
+    }
+
+    .remove-modal-actions {
+        gap: 8px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .remove-modal-actions {
+        grid-template-columns: 1fr;
+    }
+
+}
+
 </style>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("removeModal");
+    const productName = document.getElementById("modalProductName");
+    const confirmButton = document.getElementById("confirmRemoveBtn");
+    const keepButton = document.getElementById("keepItemBtn");
+    const closeButton = document.getElementById("closeRemoveModal");
+
+    if (!modal) return;
+
+    let lastFocusedElement = null;
+
+    function openModal(link) {
+
+        lastFocusedElement = link;
+
+        confirmButton.href = link.href;
+        productName.textContent = link.dataset.productName || "Selected product";
+
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+
+        document.body.style.overflow = "hidden";
+
+        keepButton.focus();
+    }
+
+    function closeModal() {
+
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+
+        document.body.style.overflow = "";
+
+        if (lastFocusedElement) {
+            lastFocusedElement.focus();
+        }
+    }
+
+    document.querySelectorAll(".remove-cart-item").forEach(function (link) {
+
+        link.addEventListener("click", function (event) {
+
+            event.preventDefault();
+            openModal(this);
+
+        });
+
+    });
+
+    keepButton.addEventListener("click", closeModal);
+    closeButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+
+        if (event.target === modal) {
+            closeModal();
+        }
+
+    });
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape" && modal.classList.contains("active")) {
+            closeModal();
+        }
+
+    });
+
+});
+</script>
 
 {% endblock %}

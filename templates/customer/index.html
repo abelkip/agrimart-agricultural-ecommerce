@@ -215,6 +215,10 @@
                       action="{{ url_for('main.add_to_cart', product_id=product.product_id) }}"
                       class="add-cart-form">
 
+                    <input type="hidden"
+                           name="next"
+                           value="{{ request.full_path }}">
+
                     <input type="number"
                            name="quantity"
                            value="1"

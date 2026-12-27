@@ -1,10 +1,11 @@
+
 from flask import (
     Blueprint, render_template, request, redirect,
-    url_for, session, flash
+    url_for, session, flash, make_response
 )
 from config.database import get_db_connection
 from urllib.parse import quote, urlsplit
-from datetime import datetime
+from datetime import datetime, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import secrets
@@ -12,7 +13,11 @@ import os
 
 main = Blueprint("main", __name__)
 
-WHATSAPP_NUMBER = "254700000000"
+# =========================================================
+# WHATSAPP ORDER CONFIGURATION
+# =========================================================
+
+WHATSAPP_NUMBER = "254708711295"
 
 ADMIN_EMAIL = os.getenv(
     "ADMIN_EMAIL",
@@ -48,8 +53,6 @@ def protect_admin_routes():
     if not endpoint:
         return None
 
-    # Customer-facing storefront endpoints.
-    # Visiting any of these automatically ends the admin session.
     customer_endpoints = {
         "main.index",
         "main.select_branch",
@@ -62,17 +65,12 @@ def protect_admin_routes():
     }
 
     if endpoint in customer_endpoints:
-        # Remove management login details only.
-        # Preserve the customer's cart, branch selection
-        # and other storefront session information.
         session.pop("admin_logged_in", None)
         session.pop("admin_id", None)
         session.pop("admin_name", None)
         session.pop("admin_email", None)
-
         return None
 
-    # Protect all management routes.
     if endpoint.startswith("main.admin_"):
         if endpoint == "main.admin_login":
             return None
@@ -312,31 +310,46 @@ def select_branch(branch_id):
 
 @main.route("/shop")
 def shop():
-    return redirect(url_for("main.index"))
+    return redirect(url_for("main.index") + "#products")
 
 
 @main.route("/add-to-cart/<int:product_id>", methods=["POST"])
 def add_to_cart(product_id):
     """
-    Add a product to the customer's cart without taking
-    the customer away from the current shopping page.
+    Add a product to the cart and return the customer
+    directly to the Products section.
     """
 
     def return_to_shopping():
+        next_url = request.form.get("next", "").strip()
+
+        if next_url.startswith("/") and not next_url.startswith("//"):
+            parsed_next = urlsplit(next_url)
+
+            if not parsed_next.netloc:
+                return redirect(
+                    parsed_next._replace(fragment="products").geturl()
+                )
+
         referrer = request.referrer
 
         if referrer:
-            parsed = urlsplit(referrer)
+            parsed_referrer = urlsplit(referrer)
 
-            # Only redirect to pages on this same application.
-            if parsed.netloc == request.host:
-                return redirect(referrer)
+            if (
+                parsed_referrer.netloc == request.host
+                and parsed_referrer.scheme in ("http", "https")
+            ):
+                return redirect(
+                    parsed_referrer._replace(fragment="products").geturl()
+                )
 
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.index") + "#products")
 
     branch_id = session.get("branch_id")
 
     if not branch_id:
+        flash("Please select a store before adding products.", "error")
         return return_to_shopping()
 
     quantity = request.form.get("quantity", 1, type=int)
@@ -367,23 +380,27 @@ def add_to_cart(product_id):
 
         if not product:
             flash("Product is unavailable at this store.", "error")
-            return return_to_shopping()
-
-        cart = get_cart()
-
-        current_quantity = int(cart.get(str(product_id), 0))
-        new_quantity = current_quantity + quantity
-
-        if new_quantity > float(product["stock_quantity"]):
-            flash("Requested quantity exceeds available stock.", "error")
         else:
-            cart[str(product_id)] = new_quantity
-            session["cart"] = cart
+            cart = get_cart()
 
-            flash(
-                f"{product['product_name']} added to cart.",
-                "success"
-            )
+            current_quantity = int(cart.get(str(product_id), 0))
+            new_quantity = current_quantity + quantity
+
+            if new_quantity > float(product["stock_quantity"]):
+                flash("Requested quantity exceeds available stock.", "error")
+            else:
+                cart[str(product_id)] = new_quantity
+                session["cart"] = cart
+                session.modified = True
+
+                flash(
+                    "Product added to cart successfully!",
+                    "success"
+                )
+
+    except Exception as error:
+        print("Add to cart error:", error)
+        flash("Unable to add this product to your cart.", "error")
 
     finally:
         cursor.close()
@@ -438,6 +455,7 @@ def update_cart(product_id):
             cart = get_cart()
             cart[str(product_id)] = quantity
             session["cart"] = cart
+            session.modified = True
         else:
             flash("Requested quantity is unavailable.", "error")
 
@@ -453,8 +471,15 @@ def remove_from_cart(product_id):
     cart = get_cart()
     cart.pop(str(product_id), None)
     session["cart"] = cart
+    session.modified = True
 
     return redirect(url_for("main.cart"))
+
+
+# =========================================================
+# CUSTOMER CHECKOUT
+# =========================================================
+
 @main.route("/checkout", methods=["GET", "POST"])
 def checkout():
     branch_id = session.get("branch_id")
@@ -518,7 +543,6 @@ def checkout():
         verified_items = []
         verified_total = 0
 
-        # Verify products and stock availability.
         for item in items:
             cursor.execute("""
                 SELECT p.product_id, p.product_name, p.price, p.unit,
@@ -550,14 +574,16 @@ def checkout():
             verified_items.append(product)
             verified_total += product["subtotal"]
 
-        # Generate customer ID.
-        cursor.execute("""
-            SELECT NEXTVAL(customer_id_seq) AS customer_id
-        """)
+        # -------------------------------------------------
+        # TIDB SEQUENCE ID GENERATION
+        # Fully qualified sequence names are required.
+        # -------------------------------------------------
 
+        cursor.execute("""
+            SELECT NEXTVAL(agrimart_demo_db.customer_id_seq) AS customer_id
+        """)
         customer_id = cursor.fetchone()["customer_id"]
 
-        # Save customer.
         cursor.execute("""
             INSERT INTO customers
                 (customer_id, customer_name, phone, email, delivery_location)
@@ -570,11 +596,9 @@ def checkout():
             location
         ))
 
-        # Generate order ID.
         cursor.execute("""
-            SELECT NEXTVAL(order_id_seq) AS order_id
+            SELECT NEXTVAL(agrimart_demo_db.order_id_seq) AS order_id
         """)
-
         order_id = cursor.fetchone()["order_id"]
 
         order_number = (
@@ -582,7 +606,6 @@ def checkout():
             + "-" + secrets.token_hex(2).upper()
         )
 
-        # Save order with explicitly generated ID.
         cursor.execute("""
             INSERT INTO orders
                 (order_id, order_number, customer_id, branch_id,
@@ -596,13 +619,12 @@ def checkout():
             verified_total
         ))
 
-        # Save order items with explicitly generated IDs.
         for item in verified_items:
 
             cursor.execute("""
-                SELECT NEXTVAL(order_item_id_seq) AS order_item_id
+                SELECT NEXTVAL(agrimart_demo_db.order_item_id_seq)
+                AS order_item_id
             """)
-
             order_item_id = cursor.fetchone()["order_item_id"]
 
             cursor.execute("""
@@ -619,7 +641,6 @@ def checkout():
                 item["subtotal"]
             ))
 
-            # Deduct stock only after successful order-item insertion.
             cursor.execute("""
                 UPDATE branch_inventory
                 SET stock_quantity = stock_quantity - %s
@@ -632,158 +653,9 @@ def checkout():
 
         db.commit()
 
-        # Prepare WhatsApp order message.
-        message = (
-            f"NEW AGRI MART ORDER\n"
-            f"Order: {order_number}\n"
-            f"Store: {selected_branch['branch_name']}\n"
-            f"Customer: {customer_name}\n"
-            f"Phone: {phone}\n"
-            f"Delivery: {location}\n\n"
-            f"ORDER DETAILS:\n"
-        )
-
-        for item in verified_items:
-            message += (
-                f"{item['product_name']} - {item['quantity']} "
-                f"{item['unit']} - KSh {item['subtotal']:.2f}\n"
-            )
-
-        message += f"\nTOTAL: KSh {verified_total:.2f}"
-
-        whatsapp_url = (
-            f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message)}"
-        )
-
-        session["cart"] = {}
-
-        return render_template(
-            "customer/order_success.html",
-            order_number=order_number,
-            whatsapp_url=whatsapp_url,
-            selected_branch=selected_branch
-        )
-
-    except Exception as error:
-        db.rollback()
-        flash(str(error), "error")
-        return redirect(url_for("main.checkout"))
-
-    finally:
-        cursor.close()
-        db.close()
-    if request.method == "GET":
-        return render_template(
-            "customer/checkout.html",
-            items=items,
-            total=total,
-            selected_branch=selected_branch
-        )
-
-    customer_name = request.form.get("customer_name", "").strip()
-    phone = request.form.get("phone", "").strip()
-    email = request.form.get("email", "").strip()
-    location = request.form.get("location", "").strip()
-
-    if not customer_name or not phone or not location:
-        flash("Please complete all required fields.", "error")
-        return redirect(url_for("main.checkout"))
-
-    db = get_db_connection()
-
-    if not db:
-        return "Database connection failed."
-
-    cursor = db.cursor(dictionary=True)
-
-    try:
-        db.start_transaction()
-
-        verified_items = []
-        verified_total = 0
-
-        for item in items:
-            cursor.execute("""
-                SELECT p.product_id, p.product_name, p.price, p.unit,
-                       bi.stock_quantity
-                FROM products p
-                JOIN branch_inventory bi
-                    ON p.product_id = bi.product_id
-                WHERE p.product_id = %s
-                  AND bi.branch_id = %s
-                  AND p.status = 'Active'
-                FOR UPDATE
-            """, (item["product_id"], branch_id))
-
-            product = cursor.fetchone()
-
-            if not product:
-                raise ValueError("A selected product is unavailable.")
-
-            if item["quantity"] > float(product["stock_quantity"]):
-                raise ValueError(
-                    f"Insufficient stock for {product['product_name']}."
-                )
-
-            product["quantity"] = item["quantity"]
-            product["subtotal"] = float(product["price"]) * item["quantity"]
-
-            verified_items.append(product)
-            verified_total += product["subtotal"]
-        # Generate a unique customer ID using the TiDB sequence.
-        cursor.execute("""
-            SELECT NEXTVAL(customer_id_seq) AS customer_id
-        """)
-
-        customer_id = cursor.fetchone()["customer_id"]
-
-        # Save the customer using the generated ID.
-        cursor.execute("""
-            INSERT INTO customers
-                (customer_id, customer_name, phone, email, delivery_location)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (
-            customer_id,
-            customer_name,
-            phone,
-            email or None,
-            location
-        ))
-
-        order_number = (
-            "AGM-" + datetime.now().strftime("%Y%m%d%H%M%S")
-            + "-" + secrets.token_hex(2).upper()
-        )
-
-        cursor.execute("""
-            INSERT INTO orders
-                (order_number, customer_id, branch_id,
-                 total_amount, order_status, whatsapp_status)
-            VALUES (%s, %s, %s, %s, 'Pending', 'Not Sent')
-        """, (order_number, customer_id, branch_id, verified_total))
-
-        order_id = cursor.lastrowid
-
-        for item in verified_items:
-            cursor.execute("""
-                INSERT INTO order_items
-                    (order_id, product_id, quantity, unit_price, subtotal)
-                VALUES (%s, %s, %s, %s, %s)
-            """, (
-                order_id,
-                item["product_id"],
-                item["quantity"],
-                item["price"],
-                item["subtotal"]
-            ))
-
-            cursor.execute("""
-                UPDATE branch_inventory
-                SET stock_quantity = stock_quantity - %s
-                WHERE product_id = %s AND branch_id = %s
-            """, (item["quantity"], item["product_id"], branch_id))
-
-        db.commit()
+        # -------------------------------------------------
+        # GENERATE WHATSAPP ORDER MESSAGE
+        # -------------------------------------------------
 
         message = (
             f"NEW AGRI MART ORDER\n"
@@ -801,13 +673,17 @@ def checkout():
                 f"{item['unit']} - KSh {item['subtotal']:.2f}\n"
             )
 
-        message += f"\nTOTAL: KSh {verified_total:.2f}"
+        message += (
+            f"\nTOTAL: KSh {verified_total:.2f}\n\n"
+            f"Thank you for choosing AGRI MART."
+        )
 
         whatsapp_url = (
             f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message)}"
         )
 
         session["cart"] = {}
+        session.modified = True
 
         return render_template(
             "customer/order_success.html",
@@ -818,6 +694,7 @@ def checkout():
 
     except Exception as error:
         db.rollback()
+        print("Checkout error:", error)
         flash(str(error), "error")
         return redirect(url_for("main.checkout"))
 
@@ -1636,8 +1513,6 @@ def admin_delete_product(product_id):
     cursor = db.cursor()
 
     try:
-        # Products are archived instead of physically deleted.
-        # This preserves historical order records.
         cursor.execute("""
             UPDATE products
             SET status = 'Inactive'
@@ -2045,6 +1920,8 @@ def admin_logout():
     flash("You have been logged out successfully.", "success")
 
     return redirect(url_for("main.admin_login"))
+
+
 # =========================================================
 # GOOGLE SEARCH CONSOLE - XML SITEMAP
 # =========================================================
@@ -2052,12 +1929,9 @@ def admin_logout():
 @main.route("/sitemap.xml")
 def sitemap():
 
-    from flask import make_response
-    from datetime import datetime, timezone
-
     pages = [
         {
-           "loc": url_for("main.index", _external=True, _scheme="https"),
+            "loc": url_for("main.index", _external=True, _scheme="https"),
             "changefreq": "daily",
             "priority": "1.0"
         }
